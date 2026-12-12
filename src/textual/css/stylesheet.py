@@ -15,6 +15,7 @@ from rich.panel import Panel
 from rich.text import Text
 
 from textual.cache import LRUCache
+from textual.css.constants import SIZE_CONSTRAINTS
 from textual.css.errors import StylesheetError
 from textual.css.match import _check_selectors
 from textual.css.model import RuleSet
@@ -678,7 +679,15 @@ class Stylesheet:
                     or animator.is_being_animated(base, key)
                 ):
                     transition = new_styles._get_transition(key)
-                    if transition is not None:
+                    if key in SIZE_CONSTRAINTS and (
+                        old_render_value is None or new_render_value is None
+                    ):
+                        # An unbounded size has no value to interpolate to or from.
+                        if animator.is_being_animated(base, key):
+                            node.app.call_next(
+                                animator.stop_animation, base, key, complete=False
+                            )
+                    elif transition is not None:
                         duration, easing, delay = transition
                         animator.animate(
                             base,

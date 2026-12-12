@@ -31,6 +31,7 @@ VALID_BORDER: Final = {
 VALID_EDGE: Final = {"top", "right", "bottom", "left", "none"}
 VALID_LAYOUT: Final = {"vertical", "horizontal", "grid", "stream"}
 
+SIZE_CONSTRAINTS: Final = ("min_width", "min_height", "max_width", "max_height")
 VALID_BOX_SIZING: Final = {"border-box", "content-box"}
 VALID_OVERFLOW: Final = {"scroll", "hidden", "auto"}
 VALID_ALIGN_HORIZONTAL: Final = {"left", "center", "right"}

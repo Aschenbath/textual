@@ -93,3 +93,56 @@ async def test_initial():
 
         # Set to blue
         assert custom3.styles.color == Color.parse("blue")
+
+
+async def test_none_removes_size_constraints():
+    """Unlike initial, none overrides default limits.
+
+    Regression test for https://github.com/Textualize/textual/issues/5309.
+    """
+
+    class Limited(Widget):
+        """A widget whose default constraints override its requested size."""
+
+        DEFAULT_CSS = """
+        Limited {
+            width: 18;
+            height: 3;
+            max-width: 10;
+            min-height: 5;
+        }
+        """
+
+    class LimitsApp(App):
+        """Switch between explicit, default and unbounded sizes."""
+
+        CSS = """
+        Limited {
+            max-width: none;
+            min-height: none;
+            transition: max_width 1s;
+        }
+        Limited.reset { max-width: initial; min-height: initial; }
+        Limited.narrow { max-width: 5; }
+        """
+
+        def compose(self) -> ComposeResult:
+            """Mount a widget with default size constraints."""
+            yield Limited()
+
+    async with LimitsApp().run_test() as pilot:
+        widget = pilot.app.query_one(Limited)
+        assert widget.size == (18, 3)
+
+        widget.add_class("reset")
+        await pilot.pause()
+        assert widget.size == (10, 5)
+
+        # A transition between numeric limits must not override a later none.
+        widget.add_class("narrow")
+        animator = pilot.app.animator
+        assert animator.is_being_animated(widget.styles.base, "max_width")
+        widget.remove_class("narrow", "reset")
+        await pilot.pause()
+        assert not animator.is_being_animated(widget.styles.base, "max_width")
+        assert widget.size == (18, 3)

@@ -38,6 +38,7 @@ from textual.css._help_text import (
 )
 from textual.css.constants import (
     HATCHES,
+    SIZE_CONSTRAINTS,
     VALID_ALIGN_HORIZONTAL,
     VALID_ALIGN_VERTICAL,
     VALID_BORDER,
@@ -145,6 +146,10 @@ class StylesBuilder:
             value = tokens[0].value
             if value == "initial":
                 self.styles._rules[rule_name] = None
+                return
+            if value == "none" and len(tokens) == 1 and rule_name in SIZE_CONSTRAINTS:
+                # Keep this distinct from initial until the cascade has been resolved.
+                self.styles.set_rule(rule_name, "none")
                 return
         try:
             process_method(declaration.name, tokens)

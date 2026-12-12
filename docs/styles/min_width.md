@@ -5,11 +5,13 @@ The `min-width` style sets a minimum width for a widget.
 ## Syntax
 
 --8<-- "docs/snippets/syntax_block_start.md"
-min-width: <a href="../../css_types/scalar">&lt;scalar&gt;</a>;
+min-width: <a href="../../css_types/scalar">&lt;scalar&gt;</a> | none;
 --8<-- "docs/snippets/syntax_block_end.md"
 
 The `min-width` style accepts a [`<scalar>`](../css_types/scalar.md) that defines a lower bound for the [`width`](./width.md) of a widget.
 That is, the width of a widget is never allowed to be under `min-width`.
+
+Use `min-width: none;` to remove the limit, even if the widget sets one in its default CSS.
 
 ## Example
 

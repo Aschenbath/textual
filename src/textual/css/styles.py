@@ -39,6 +39,7 @@ from textual.css._style_properties import (
     TransitionsProperty,
 )
 from textual.css.constants import (
+    SIZE_CONSTRAINTS,
     VALID_ALIGN_HORIZONTAL,
     VALID_ALIGN_VERTICAL,
     VALID_BOX_SIZING,
@@ -130,10 +131,10 @@ class RulesMap(TypedDict, total=False):
     box_sizing: BoxSizing
     width: Scalar
     height: Scalar
-    min_width: Scalar
-    min_height: Scalar
-    max_width: Scalar
-    max_height: Scalar
+    min_width: Scalar | Literal["none"]
+    min_height: Scalar | Literal["none"]
+    max_width: Scalar | Literal["none"]
+    max_height: Scalar | Literal["none"]
 
     dock: str
     split: str
@@ -1079,8 +1080,10 @@ class Styles(StylesBase):
         lines: list[str] = []
         append = lines.append
 
-        def append_declaration(name: str, value: str) -> None:
-            if name in self.important:
+        def append_declaration(
+            name: str, value: str, *, rule_name: str | None = None
+        ) -> None:
+            if (rule_name or name) in self.important:
                 append(f"{name}: {value} !important;")
             else:
                 append(f"{name}: {value};")
@@ -1186,14 +1189,14 @@ class Styles(StylesBase):
             append_declaration("width", str(self.width))
         if "height" in rules:
             append_declaration("height", str(self.height))
-        if "min_width" in rules:
-            append_declaration("min-width", str(self.min_width))
-        if "min_height" in rules:
-            append_declaration("min-height", str(self.min_height))
-        if "max_width" in rules:
-            append_declaration("max-width", str(self.max_width))
-        if "max_height" in rules:
-            append_declaration("max-height", str(self.max_height))
+        for name in SIZE_CONSTRAINTS:
+            if name in rules:
+                value = get_rule(name)
+                append_declaration(
+                    name.replace("_", "-"),
+                    "initial" if value is None else str(value),
+                    rule_name=name,
+                )
         if "transitions" in rules:
             append_declaration(
                 "transition",

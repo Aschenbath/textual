@@ -4,7 +4,7 @@ import pytest
 from rich.style import Style
 
 from textual.color import Color
-from textual.css.errors import StyleValueError
+from textual.css.errors import DeclarationError, StyleValueError
 from textual.css.scalar import Scalar, Unit
 from textual.css.styles import RenderStyles, Styles
 from textual.dom import DOMNode
@@ -203,3 +203,30 @@ def test_widget_style_size_fails_if_data_type_is_not_supported(size_dimension_in
 
     with pytest.raises(StyleValueError):
         widget.styles.width = size_dimension_input
+
+
+@pytest.mark.parametrize("name", ["min-width", "min-height", "max-width", "max-height"])
+def test_unbounded_size_constraint(name):
+    """Explicit none must survive parsing and serialization (issue #5309)."""
+    css = f"{name}: none !important;"
+    styles = Styles.parse(css, ("", ""))
+    assert getattr(styles, name.replace("-", "_")) is None
+    assert styles.css == css
+
+
+def test_inline_size_constraint():
+    """The string "none" overrides the base rule; Python None restores it."""
+    base = Styles()
+    base.max_height = 10
+    styles = RenderStyles(DOMNode(), base, Styles())
+    styles.max_height = "none"
+    assert styles.max_height is None
+    styles.max_height = None
+    assert styles.max_height == base.max_height
+
+
+@pytest.mark.parametrize("css", ["width: none;", "height: none;", "max-width: none 3;"])
+def test_invalid_none(css):
+    """Only a single none is valid, and only for min/max constraints."""
+    with pytest.raises(DeclarationError):
+        Styles.parse(css, ("", ""))

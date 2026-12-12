@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Added `none` to `min-width`, `min-height`, `max-width` and `max-height` to remove default size constraints https://github.com/Textualize/textual/issues/5309
+
 ## [8.2.8] - 2026-06-30
 
 ### Fixed

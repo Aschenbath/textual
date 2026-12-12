@@ -40,7 +40,7 @@ from textual.css._help_text import (
     string_enum_help_text,
     style_flags_property_help_text,
 )
-from textual.css.constants import HATCHES, VALID_STYLE_FLAGS
+from textual.css.constants import HATCHES, SIZE_CONSTRAINTS, VALID_STYLE_FLAGS
 from textual.css.errors import StyleTypeError, StyleValueError
 from textual.css.scalar import (
     NULL_SCALAR,
@@ -163,9 +163,10 @@ class ScalarProperty:
             objtype: The ``Styles`` class.
 
         Returns:
-            The Scalar object or ``None`` if it's not set.
+            The Scalar object or ``None`` if unset or explicitly unbounded.
         """
-        return obj.get_rule(self.name)  # type: ignore[return-value]
+        value = obj.get_rule(self.name)
+        return None if value == "none" else value  # type: ignore[return-value]
 
     def __set__(
         self, obj: StylesBase, value: float | int | Scalar | str | None
@@ -179,7 +180,8 @@ class ScalarProperty:
                 a default unit of Cells. You may also provide a string such as ``"50%"``,
                 as you might do when writing CSS. If a string with no units is supplied,
                 Cells will be used as the unit. Alternatively, you can directly supply
-                a ``Scalar`` object.
+                a ``Scalar`` object. For minimum and maximum sizes, ``"none"`` removes
+                the limit, whereas ``None`` clears the inline rule.
 
         Raises:
             StyleValueError: If the value is of an invalid type, uses an invalid unit, or
@@ -195,6 +197,10 @@ class ScalarProperty:
         elif isinstance(value, Scalar):
             new_value = value
         elif isinstance(value, str):
+            if value == "none" and self.name in SIZE_CONSTRAINTS:
+                if obj.set_rule(self.name, value):
+                    obj.refresh(layout=True)
+                return
             try:
                 new_value = Scalar.parse(value)
             except ScalarParseError:

@@ -5,11 +5,13 @@ The `max-width` style sets a maximum width for a widget.
 ## Syntax
 
 --8<-- "docs/snippets/syntax_block_start.md"
-max-width: <a href="../../css_types/scalar">&lt;scalar&gt;</a>;
+max-width: <a href="../../css_types/scalar">&lt;scalar&gt;</a> | none;
 --8<-- "docs/snippets/syntax_block_end.md"
 
 The `max-width` style accepts a [`<scalar>`](../css_types/scalar.md) that defines an upper bound for the [`width`](./width.md) of a widget.
 That is, the width of a widget is never allowed to exceed `max-width`.
+
+Use `max-width: none;` to remove the limit, even if the widget sets one in its default CSS.
 
 ## Example
 
